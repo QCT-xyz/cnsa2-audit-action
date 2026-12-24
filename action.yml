@@ -1,6 +1,6 @@
 name: "QuantumCore CNSA 2.0 & KyberSlash Binary Compliance Gate"
 author: "QuantumCore, Inc."
-description: "Disassembles compiled ARM64/x86_64 binaries for KyberSlash integer division leaks, enforces Jan 1, 2027 NSA CNSA 2.0 Category-5 rules, and issues ML-DSA-87 signed PDF certificates."
+description: "Multi-ISA KyberSlash 0-div binary audit, NSA CNSA 2.0 Category-5 CI/CD gate & ML-DSA-87 signed PDF certificates."
 branding:
   icon: "shield"
   color: "blue"
