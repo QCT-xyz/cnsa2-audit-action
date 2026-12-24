@@ -1,0 +1,31 @@
+name: Self-Audit CI (CNSA 2.0 & KyberSlash Gate)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 12 * * 1"
+  workflow_dispatch:
+
+jobs:
+  verify-live-action:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Action Repository
+        uses: actions/checkout@v4
+
+      - name: Run QuantumCore CNSA 2.0 Public Open-Source Self-Audit
+        id: audit
+        uses: ./
+        with:
+          source-dir: "."
+          fail-on-noncompliant: "true"
+
+      - name: Verify Deterministic 100/100 Compliance Score
+        run: |
+          echo "Audit ID: ${{ steps.audit.outputs.audit-id }}"
+          echo "Verdict : ${{ steps.audit.outputs.verdict }}"
+          echo "Score   : ${{ steps.audit.outputs.score }}"
+          test "${{ steps.audit.outputs.verdict }}" = "CNSA_2_0_VERIFIED"
+          test "${{ steps.audit.outputs.score }}" = "100"

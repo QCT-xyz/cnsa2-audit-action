@@ -1,6 +1,7 @@
 # QuantumCore CNSA 2.0 & KyberSlash Binary Compliance Gate
 
 [![QuantumCore CNSA 2.0](https://cnsa.quantumcoretechnologies.xyz/api/v1/badge/QCT-xyz/cnsa2-audit-action.svg)](https://cnsa.quantumcoretechnologies.xyz)
+[![Self-Audit CI](https://github.com/QCT-xyz/cnsa2-audit-action/actions/workflows/cnsa2-self-verify.yml/badge.svg)](https://github.com/QCT-xyz/cnsa2-audit-action/actions/workflows/cnsa2-self-verify.yml)
 
 Automated **GitHub Action** & CI/CD compliance gate by **QuantumCore, Inc.** that disassembles compiled native binaries (`ARM64`, `x86_64`, `RISC-V`, Apple Mach-O Universal2, Linux `ELF64`, and Windows `PE32+`) to catch **`KyberSlash` hardware integer division timing leaks** (`udiv`/`sdiv`/`div`/`idiv`), enforce **January 1, 2027 CNSSP 15 / NSA CNSA 2.0 Category-5** rules (`ML-KEM-1024`, `ML-DSA-87`), flag sunsetted `FIPS 140-2` hooks, and issue **2-Page NIST FIPS 204 `ML-DSA-87`-signed PDF Compliance Certificates**.
 
