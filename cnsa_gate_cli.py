@@ -14,6 +14,7 @@ import base64
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -74,14 +75,27 @@ def main() -> int:
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
 
-    req = urllib.request.Request(f"{endpoint}/api/v1/audit", data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST")
-    try:
-        with urllib.request.urlopen(req, timeout=45) as resp:
-            res = json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as exc:
-        err_txt = exc.read().decode("utf-8", errors="ignore")
-        print(f"::error::QuantumCore CNSA-Gate HTTP {exc.code}: {err_txt}", file=sys.stderr)
-        return 1
+    req_bytes = json.dumps(payload).encode("utf-8")
+    res = None
+    for attempt in range(1, 4):
+        req = urllib.request.Request(f"{endpoint}/api/v1/audit", data=req_bytes, headers=headers, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=55) as resp:
+                res = json.loads(resp.read().decode("utf-8"))
+            break
+        except urllib.error.HTTPError as exc:
+            if exc.code in (502, 503, 504) and attempt < 3:
+                time.sleep(1.2 * attempt)
+                continue
+            err_txt = exc.read().decode("utf-8", errors="ignore")
+            print(f"::error::QuantumCore CNSA-Gate HTTP {exc.code}: {err_txt}", file=sys.stderr)
+            return 1
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
+            if attempt < 3:
+                time.sleep(1.2 * attempt)
+                continue
+            print(f"::error::QuantumCore CNSA-Gate connection error: {exc}", file=sys.stderr)
+            return 1
 
     rep = res["report"]
     aid = res["audit_id"]
