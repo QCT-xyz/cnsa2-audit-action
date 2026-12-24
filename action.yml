@@ -1,0 +1,58 @@
+name: "QuantumCore CNSA 2.0 & KyberSlash Binary Compliance Gate"
+author: "QuantumCore, Inc."
+description: "Disassembles compiled ARM64/x86_64 binaries for KyberSlash integer division leaks, enforces Jan 1, 2027 NSA CNSA 2.0 Category-5 rules, and issues ML-DSA-87 signed PDF certificates."
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  api-key:
+    description: "QuantumCore CNSA-Gate API Key (optional for public open-source source scans; required for private repos & binary KyberSlash scans)"
+    required: false
+    default: ""
+  binary-paths:
+    description: "Comma-separated paths to compiled binaries/libraries (.so, .dylib, .o, ELF, Mach-O, .exe) for KyberSlash 0-div disassembly"
+    required: false
+    default: ""
+  source-dir:
+    description: "Directory to scan for sunsetted FIPS 140-2, RSA/ECDSA, and Category-3 ML-KEM-768 / ML-DSA-65 drift"
+    required: false
+    default: "."
+  endpoint-url:
+    description: "QuantumCore CNSA-Gate HTTPS endpoint"
+    required: false
+    default: "https://cnsa.quantumcoretechnologies.xyz"
+  fail-on-noncompliant:
+    description: "Exit non-zero when CRITICAL or HIGH KyberSlash / non-CNSA-2.0 findings are detected"
+    required: false
+    default: "true"
+  certificate-output:
+    description: "Output path to save the 2-Page ML-DSA-87-signed ReportLab PDF Compliance Certificate (Defense / Single-Cert tiers)"
+    required: false
+    default: "QuantumCore_CNSA2_Compliance_Certificate.pdf"
+
+outputs:
+  audit-id:
+    description: "Unique QuantumCore CNSA-Gate Audit ID"
+    value: ${{ steps.cnsa_scan.outputs.audit_id }}
+  verdict:
+    description: "Compliance verdict (CNSA_2_0_VERIFIED, CONDITIONAL_ADVISORY, NON_COMPLIANT_BLOCKED)"
+    value: ${{ steps.cnsa_scan.outputs.verdict }}
+  score:
+    description: "Deterministic compliance score (0-100)"
+    value: ${{ steps.cnsa_scan.outputs.score }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run QuantumCore CNSA 2.0 & KyberSlash Compliance Scan
+      id: cnsa_scan
+      shell: bash
+      env:
+        QC_API_KEY: ${{ inputs.api-key }}
+        QC_BINARIES: ${{ inputs.binary-paths }}
+        QC_SOURCE_DIR: ${{ inputs.source-dir }}
+        QC_ENDPOINT: ${{ inputs.endpoint-url }}
+        QC_FAIL_STRICT: ${{ inputs.fail-on-noncompliant }}
+        QC_CERT_OUT: ${{ inputs.certificate-output }}
+      run: python3 "${{ github.action_path }}/cnsa_gate_cli.py"
